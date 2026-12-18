@@ -1,0 +1,9 @@
+# Logs y resúmenes: tienen rutas y datos de la PC, no se suben
+logs/
+*.log
+ultimo_*.json
+
+# Archivos de sistema y editores
+Thumbs.db
+desktop.ini
+.vscode/
