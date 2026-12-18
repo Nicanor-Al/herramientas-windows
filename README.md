@@ -1,6 +1,6 @@
 # Herramientas de mantenimiento para Windows
 
-Scripts de PowerShell para automatizar el mantenimiento de una PC con Windows: limpieza, backup y programación semanal. Se integran con [informe-salud-pc](https://github.com/Nicanor-Al/informe-salud-pc), que genera un informe de salud con un modelo de IA local.
+Scripts de PowerShell para automatizar el mantenimiento de una PC con Windows: limpieza, backup, programación semanal y monitoreo de cortes de red. Se integran con [informe-salud-pc](https://github.com/Nicanor-Al/informe-salud-pc), que genera un informe de salud con un modelo de IA local.
 
 Cada herramienta tiene un `.bat` para usarla con doble clic y un `.ps1` con la lógica, comentado para que se pueda leer y modificar.
 
@@ -49,6 +49,23 @@ Backup **espejo** a OneDrive con `robocopy`. Cada PC guarda en su propia carpeta
 
 > ⚠️ Es un espejo: lo que se borra en el origen también se borra del backup en la siguiente copia. La papelera y el historial de versiones de OneDrive dan un margen para recuperar archivos.
 
+### 📡 MonitorCortes
+
+Registra los cortes de red con hora, duración y responsable. Hace ping cada pocos segundos al router y a internet, pero guarda **solo los cambios** (cuándo se cortó y cuándo volvió), no cada ping.
+
+- Clasifica cada corte: **red local** (el router no responde) o **proveedor** (el router responde, internet no).
+- Evita falsos cortes: prueba dos destinos (`8.8.8.8` y `1.1.1.1`) y pide varias fallas seguidas.
+- Si el router no responde ping desde el inicio (habitual en redes de empresa), desactiva ese chequeo.
+- **No necesita permisos de administrador.**
+- Con `Q` termina y muestra un resumen: cantidad de cortes, tiempo sin servicio y corte más largo.
+- Historial en `logs/cortes.csv`, listo para abrir en Excel.
+
+```powershell
+.\MonitorCortes.bat                                    # hasta apretar Q
+.\MonitorCortes.bat -Horas 8                           # una jornada
+.\MonitorCortes.bat -Destinos "10.0.0.5,www.google.com" # si la red bloquea los destinos por defecto
+```
+
 ## Mantenimiento semanal automático
 
 `LimpiezaWindows/programar-mantenimiento.ps1` crea la tarea **"Mantenimiento semanal PC"** en el Programador de tareas (carpeta `\Herramientas\`). Cada domingo a las 20:00 ejecuta:
@@ -87,9 +104,12 @@ herramientas/
 │   ├── Limpieza.bat                  # lanzador con doble clic
 │   ├── limpieza.ps1                  # menú y tareas de limpieza
 │   └── programar-mantenimiento.ps1   # crea la tarea semanal
-└── Backup/
-    ├── Backup.bat
-    └── backup.ps1
+├── Backup/
+│   ├── Backup.bat
+│   └── backup.ps1
+└── MonitorCortes/
+    ├── MonitorCortes.bat
+    └── monitor-cortes.ps1
 ```
 
 Los logs se generan en `logs/` dentro de cada herramienta y no se suben al repositorio.
