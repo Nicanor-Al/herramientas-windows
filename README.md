@@ -1,6 +1,6 @@
 # Herramientas de mantenimiento para Windows
 
-Scripts de PowerShell para automatizar el mantenimiento de una PC con Windows: limpieza, backup, programación semanal y monitoreo de cortes de red. Se integran con [informe-salud-pc](https://github.com/Nicanor-Al/informe-salud-pc), que genera un informe de salud con un modelo de IA local.
+Scripts de PowerShell para automatizar el mantenimiento de una PC con Windows: limpieza, backup, programación semanal, diagnóstico de red por capas y monitoreo de cortes. Se integran con [informe-salud-pc](https://github.com/Nicanor-Al/informe-salud-pc), que genera un informe de salud con un modelo de IA local.
 
 Cada herramienta tiene un `.bat` para usarla con doble clic y un `.ps1` con la lógica, comentado para que se pueda leer y modificar.
 
@@ -48,6 +48,29 @@ Backup **espejo** a OneDrive con `robocopy`. Cada PC guarda en su propia carpeta
 ```
 
 > ⚠️ Es un espejo: lo que se borra en el origen también se borra del backup en la siguiente copia. La papelera y el historial de versiones de OneDrive dan un margen para recuperar archivos.
+
+### 🔍 DiagnosticoRed
+
+Encuentra **dónde** falla la conexión revisando la red por capas, de lo más cercano a lo más lejano:
+
+| Capa | Qué revisa |
+|---|---|
+| Adaptador | Cable o WiFi conectado; en WiFi, red, señal, banda y canal |
+| Configuración | IP válida (detecta la 169.254.x.x de "sin DHCP"), puerta de enlace y DNS |
+| Router | Responde la puerta de enlace, con latencia y pérdida |
+| Internet (IP) | Salida a internet sin depender del DNS |
+| DNS | Resolución de nombres con tu DNS y con uno público, para comparar |
+| Web | Página de prueba de Microsoft (detecta proxy o portal cautivo) |
+
+- Da un **veredicto en una línea**: por ejemplo, "Falla del proveedor: el router responde, pero no hay salida a internet".
+- Ofrece soluciones y marca la recomendada: vaciar caché DNS, renovar IP, reiniciar el adaptador o resetear la pila de red.
+- El diagnóstico **no necesita permisos de administrador**; las soluciones que sí los necesitan los piden solo al elegirlas.
+- Guarda cada diagnóstico en `logs/` y lo copia al portapapeles con `C`, para pegarlo en un chat o un ticket.
+
+```powershell
+.\DiagnosticoRed.bat
+.\DiagnosticoRed.bat -SoloDiagnostico
+```
 
 ### 📡 MonitorCortes
 
@@ -107,6 +130,9 @@ herramientas/
 ├── Backup/
 │   ├── Backup.bat
 │   └── backup.ps1
+├── DiagnosticoRed/
+│   ├── DiagnosticoRed.bat
+│   └── diagnostico-red.ps1
 └── MonitorCortes/
     ├── MonitorCortes.bat
     └── monitor-cortes.ps1
